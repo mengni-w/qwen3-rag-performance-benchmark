@@ -1,0 +1,123 @@
+# Model Configuration / 模型配置
+# Configuration file for Qwen3 embedding and reranker RAG performance evaluation
+# Qwen3 embedding 和 reranker RAG 性能评估配置文件
+
+# Embedding models to evaluate / 要评估的 embedding 模型
+embedding_models:
+  - name: "Qwen/Qwen3-0.6B-Embedding"
+    size: "0.6B"
+    description: "Qwen3 0.6B Embedding Model / Qwen3 0.6B 嵌入模型"
+    type: "embedding"
+    
+  - name: "Qwen/Qwen3-4B-Embedding"
+    size: "4B"
+    description: "Qwen3 4B Embedding Model / Qwen3 4B 嵌入模型"
+    type: "embedding"
+    
+  - name: "Qwen/Qwen3-8B-Embedding"
+    size: "8B"
+    description: "Qwen3 8B Embedding Model / Qwen3 8B 嵌入模型"
+    type: "embedding"
+
+# Reranker models to evaluate / 要评估的 reranker 模型
+reranker_models:
+  - name: "Qwen/Qwen3-Reranker-0.6B"
+    size: "0.6B"
+    description: "Qwen3 0.6B Reranker Model / Qwen3 0.6B 重排序模型"
+    type: "reranker"
+    hf_overrides:
+      architectures: ["Qwen3ForSequenceClassification"]
+      classifier_from_token: ["no", "yes"]
+      is_original_qwen3_reranker: true
+    
+  - name: "Qwen/Qwen3-Reranker-4B"
+    size: "4B"
+    description: "Qwen3 4B Reranker Model / Qwen3 4B 重排序模型"
+    type: "reranker"
+    hf_overrides:
+      architectures: ["Qwen3ForSequenceClassification"]
+      classifier_from_token: ["no", "yes"]
+      is_original_qwen3_reranker: true
+    
+  - name: "Qwen/Qwen3-Reranker-8B"
+    size: "8B"
+    description: "Qwen3 8B Reranker Model / Qwen3 8B 重排序模型"
+    type: "reranker"
+    hf_overrides:
+      architectures: ["Qwen3ForSequenceClassification"]
+      classifier_from_token: ["no", "yes"]
+      is_original_qwen3_reranker: true
+
+# RAG evaluation datasets / RAG 评估数据集
+rag_datasets:
+  - name: "nq"
+    description: "Natural Questions / 自然问题"
+    type: "question_answering"
+    url: "https://huggingface.co/datasets/BeIR/nq"
+    
+  - name: "hotpotqa"
+    description: "HotpotQA multi-hop reasoning / HotpotQA 多跳推理"
+    type: "question_answering"
+    url: "https://huggingface.co/datasets/BeIR/hotpotqa"
+    
+  - name: "fiqa"
+    description: "Financial Question Answering / 金融问答"
+    type: "question_answering"
+    url: "https://huggingface.co/datasets/BeIR/fiqa"
+    
+  - name: "msmarco"
+    description: "MS MARCO passage ranking / MS MARCO 段落排序"
+    type: "passage_ranking"
+    url: "https://huggingface.co/datasets/BeIR/msmarco"
+
+# MTEB benchmark tasks / MTEB 基准测试任务
+mteb_tasks:
+  - name: "STS12"
+    description: "Semantic Textual Similarity 2012 / 语义文本相似度 2012"
+    type: "embedding"
+    
+  - name: "NFCorpus"
+    description: "NFCorpus reranking / NFCorpus 重排序"
+    type: "reranking"
+
+# Server configuration / 服务器配置
+server:
+  host: "127.0.0.1"
+  port: 8000
+  tensor_parallel_size: 1
+  gpu_memory_utilization: 0.9
+  trust_remote_code: true
+  runner: "pooling"  # Required for embedding/reranker models / embedding/reranker 模型需要
+
+# RAG evaluation parameters / RAG 评估参数
+rag_evaluation:
+  top_k_retrieval: 10  # Number of documents to retrieve / 检索文档数量
+  top_k_rerank: 5      # Number of documents to rerank / 重排序文档数量
+  batch_size: 32       # Batch size for embedding/reranking / embedding/reranking 批次大小
+  max_query_length: 512
+  max_document_length: 512
+
+# Evaluation metrics / 评估指标
+metrics:
+  - name: "retrieval_recall"
+    description: "Recall@K for retrieval / 检索的 Recall@K"
+    k_values: [1, 5, 10]
+    
+  - name: "retrieval_ndcg"
+    description: "NDCG@K for retrieval / 检索的 NDCG@K"
+    k_values: [1, 5, 10]
+    
+  - name: "rerank_ndcg"
+    description: "NDCG@K after reranking / 重排序后的 NDCG@K"
+    k_values: [1, 3, 5]
+    
+  - name: "rerank_mrr"
+    description: "Mean Reciprocal Rank after reranking / 重排序后的平均倒数排名"
+    
+  - name: "latency"
+    description: "Latency metrics / 延迟指标"
+    metrics: ["mean", "p50", "p95", "p99"]
+    
+  - name: "throughput"
+    description: "Throughput (queries per second) / 吞吐量（每秒查询数）"
+
